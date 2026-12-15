@@ -274,29 +274,29 @@ function App() {
 
                     {admin ? (
 
-    <>
+                        <>
 
-        {page === 'home' && (
-            <AdminPage adminId={admin.admin_id} />
-        )}
+                            {page === 'home' && (
+                                <AdminPage adminId={admin.admin_id} />
+                            )}
 
-        {page === 'admin' && (
-            <AdminPage adminId={admin.admin_id} />
-        )}
+                            {page === 'admin' && (
+                                <AdminPage adminId={admin.admin_id} />
+                            )}
 
-        {page === 'reservations' && (
-            <div className="admin-reservation-message">
-                <h2>Reservation Management</h2>
-                <p>
-                    Admin reservation viewing requires an
-                    admin reservation API endpoint in FastAPI.
-                </p>
-            </div>
-        )}
+                            {page === 'reservations' && (
+                                <div className="admin-reservation-message">
+                                    <h2>Reservation Management</h2>
+                                    <p>
+                                        Admin reservation viewing requires an
+                                        admin reservation API endpoint in FastAPI.
+                                    </p>
+                                </div>
+                            )}
 
-    </>
+                        </>
 
-) : (
+                    ) : (
 
                         <>
 

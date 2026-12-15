@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 
+
 function AdminPage({ adminId }) {
+    
 
     const [foodname, setFoodname] = useState('');
     const [price, setPrice] = useState('');
@@ -124,7 +126,7 @@ function AdminPage({ adminId }) {
                         <h2>Food Management</h2>
                         <p>Admin Dashboard</p>
                     </div>
-
+            
                 </div>
 
                 <div className="admin-profile">
