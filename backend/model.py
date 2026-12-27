@@ -24,16 +24,37 @@ class Admin(base):
     admin_food = relationship('Food',back_populates='food_update')
     
 
+# class Food(base):
+#     __tablename__ = 'food'
+
+#     id = Column(Integer, index=True, primary_key=True)
+#     foodname = Column(String(100),nullable=False,index=True)
+#     price = Column(Integer, index = True, nullable= False)
+#     food_category = Column(String(100),index= True, nullable=False)
+#     food_image = Column(String(255), nullable=True)
+#     admin_id = Column(Integer,ForeignKey('admin.id'),nullable=False)
+
+#     seat_book = relationship('Reserve',back_populates='food_reserving')
+#     food_update = relationship('Admin',back_populates='admin_food')
+
+
 class Food(base):
     __tablename__ = 'food'
 
     id = Column(Integer, index=True, primary_key=True)
-    foodname = Column(String(100),nullable=False,index=True)
-    price = Column(Integer, index = True, nullable= False)
-    food_category = Column(String(100),index= True, nullable=False)
+    foodname = Column(String(100), nullable=False, index=True)
+    price = Column(Integer, index=True, nullable=False)
+    food_category = Column(String(100), index=True, nullable=False)
     food_image = Column(String(255), nullable=True)
-    admin_id = Column(Integer,ForeignKey('admin.id'),nullable=False)
 
+    # Chatbot-related fields
+    description = Column(String(500), nullable=True)
+
+    spice_level = Column(String(20),default="Medium",nullable=False)
+    is_available = Column(Boolean,default=True,nullable=False)
+    serves_people = Column(Integer,default=1,nullable=False)
+    tags = Column(String(300), nullable=True)
+    admin_id = Column(Integer,ForeignKey('admin.id'),nullable=False)
     seat_book = relationship('Reserve',back_populates='food_reserving')
     food_update = relationship('Admin',back_populates='admin_food')
 

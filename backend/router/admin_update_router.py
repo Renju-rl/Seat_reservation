@@ -11,37 +11,67 @@ import shutil  #Performs file and folder operations such as copying, moving, and
 router = APIRouter(tags=['Admin duty'])
 
 #food add
+# @router.post('/foodID')
+# # Food Add with Image
+# def add_food(admin_id: int = Form(...), foodname: str = Form(...), price: int = Form(...), 
+#              food_category: str = Form(...), food_image: UploadFile = File(...), db: Session = Depends(get_db)):
+
+#     # Create uploads folder
+#     os.makedirs("uploads", exist_ok=True)
+
+#     # Generate unique image name
+#     extension = os.path.splitext(food_image.filename)[1]
+#     image_name = f"{uuid.uuid4()}{extension}"
+#     image_path = f"uploads/{image_name}"
+
+#     # Save image
+#     with open(image_path, "wb") as buffer:
+#         shutil.copyfileobj(food_image.file, buffer)
+
+#     # Save food details in database
+#     food_adding = Food(
+#         admin_id=admin_id,
+#         foodname=foodname,
+#         price=price,
+#         food_category=food_category,
+#         food_image=image_path
+#     )
+#     db.add(food_adding)
+#     db.commit()
+#     db.refresh(food_adding)
+#     return {'message': 'Food is added successfully'}
+
 @router.post('/foodID')
-# Food Add with Image
-def add_food(admin_id: int = Form(...), foodname: str = Form(...), price: int = Form(...), 
-             food_category: str = Form(...), food_image: UploadFile = File(...), db: Session = Depends(get_db)):
+def add_food(admin_id: int = Form(...),foodname: str = Form(...),price: int = Form(...),food_category: str = Form(...),description: Optional[str] = Form(None),
+    spice_level: str = Form("Medium"),is_available: bool = Form(True),serves_people: int = Form(1),tags: Optional[str] = Form(None),
+    food_image: UploadFile = File(...),db: Session = Depends(get_db)):
 
-    # Create uploads folder
     os.makedirs("uploads", exist_ok=True)
-
-    # Generate unique image name
     extension = os.path.splitext(food_image.filename)[1]
     image_name = f"{uuid.uuid4()}{extension}"
     image_path = f"uploads/{image_name}"
 
-    # Save image
     with open(image_path, "wb") as buffer:
         shutil.copyfileobj(food_image.file, buffer)
 
-    # Save food details in database
     food_adding = Food(
         admin_id=admin_id,
         foodname=foodname,
         price=price,
         food_category=food_category,
-        food_image=image_path
+        food_image=image_path,
+        description=description,
+        spice_level=spice_level,
+        is_available=is_available,
+        serves_people=serves_people,
+        tags=tags
     )
 
     db.add(food_adding)
     db.commit()
     db.refresh(food_adding)
 
-    return {'message': 'Food is added successfully'}
+    return {"message": "Food is added successfully"}
 
 #view added food in home page
 @router.get('/foodView')
@@ -72,32 +102,102 @@ def res_details(reserve_id: int, db: Session = Depends(get_db)):
 
 
 #food Remove
+# @router.delete('/food/{food_id}')
+# def food_delete(food_id:int,db:Session = Depends(get_db)):
+#     delete_food = db.query(Food).filter(Food.id == food_id).first()
+#     if not delete_food:
+#         raise HTTPException(status_code=404,detail='Enter correct details')
+#     db.delete(delete_food)
+#     db.commit()
+#     return {'message': 'Food deleted successfully'}
+
 @router.delete('/food/{food_id}')
-def food_delete(food_id:int,db:Session = Depends(get_db)):
-    delete_food = db.query(Food).filter(Food.id == food_id).first()
-    if not delete_food:
-        raise HTTPException(status_code=404,detail='Enter correct details')
-    db.delete(delete_food)
-    db.commit()
-    return {'message': 'Food deleted successfully'}
-
-
-# UPDATE FOOD
-@router.put('/food/{food_id}')
-def update_food(food_id: int,foodname: str = Form(...),price: int = Form(...),food_category: str = Form(...),
-                food_image: Optional[UploadFile] = File(None), db: Session = Depends(get_db)):
+def food_delete(food_id: int, db: Session = Depends(get_db)):
 
     food = db.query(Food).filter(Food.id == food_id).first()
 
     if not food:
-        raise HTTPException(status_code=404, detail="Food not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Food not found"
+        )
 
-    # Update food details
+    # Check whether food is already used in reservations
+    existing_reservation = db.query(ReservationDetails).filter(
+        ReservationDetails.food_id == food_id
+    ).first()
+
+    existing_reserve = db.query(Reserve).filter(
+        Reserve.food_id == food_id
+    ).first()
+
+    if existing_reservation or existing_reserve:
+        raise HTTPException(
+            status_code=400,
+            detail="This food is already used in reservations and cannot be deleted."
+        )
+
+    db.delete(food)
+    db.commit()
+
+    return {"message": "Food deleted successfully"}
+
+# UPDATE FOOD
+# @router.put('/food/{food_id}')
+# def update_food(food_id: int,foodname: str = Form(...),price: int = Form(...),food_category: str = Form(...),
+#                 food_image: Optional[UploadFile] = File(None), db: Session = Depends(get_db)):
+
+#     food = db.query(Food).filter(Food.id == food_id).first()
+
+#     if not food:
+#         raise HTTPException(status_code=404, detail="Food not found")
+
+#     # Update food details
+#     food.foodname = foodname
+#     food.price = price
+#     food.food_category = food_category
+
+#     # Update image only if a new image is selected
+#     if food_image and food_image.filename:
+
+#         os.makedirs("uploads", exist_ok=True)
+
+#         extension = os.path.splitext(food_image.filename)[1]
+#         image_name = f"{uuid.uuid4()}{extension}"
+#         image_path = f"uploads/{image_name}"
+
+#         with open(image_path, "wb") as buffer:
+#             shutil.copyfileobj(food_image.file, buffer)
+
+#         food.food_image = image_path
+
+#     db.commit()
+#     db.refresh(food)
+#     return {"message": "Food updated successfully"}
+
+
+@router.put('/food/{food_id}')
+def update_food(food_id: int,foodname: str = Form(...),price: int = Form(...),food_category: str = Form(...),description: Optional[str] = Form(None),
+    spice_level: str = Form("Medium"),is_available: bool = Form(True),serves_people: int = Form(1),tags: Optional[str] = Form(None),
+    food_image: Optional[UploadFile] = File(None),db: Session = Depends(get_db)):
+
+    food = db.query(Food).filter(Food.id == food_id).first()
+
+    if not food:
+        raise HTTPException(
+            status_code=404,
+            detail="Food not found"
+        )
+
     food.foodname = foodname
     food.price = price
     food.food_category = food_category
+    food.description = description
+    food.spice_level = spice_level
+    food.is_available = is_available
+    food.serves_people = serves_people
+    food.tags = tags
 
-    # Update image only if a new image is selected
     if food_image and food_image.filename:
 
         os.makedirs("uploads", exist_ok=True)

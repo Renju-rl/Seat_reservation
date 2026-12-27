@@ -1,0 +1,187 @@
+/* Main Container */
+.chatbot-container {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 9999;
+    font-family: Arial, sans-serif;
+}
+
+/* Chat Button */
+.chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: #3c413b;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.chatbot-toggle:hover {
+    background: #607c82;
+}
+
+/* Chat Window */
+.chatbot-window {
+    width: 350px;
+    height: 500px;
+    background: #ffffff;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* Header */
+.chatbot-header {
+    background: #3c413b;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chatbot-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.chatbot-header span {
+    color: #b1d6b1;
+    font-size: 12px;
+}
+
+.chatbot-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* Messages Area */
+.chatbot-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f4f4f0;
+}
+
+/* Individual Messages */
+.chat-message {
+    margin-bottom: 15px;
+    max-width: 85%;
+}
+
+.chat-message.bot {
+    margin-right: auto;
+}
+
+.chat-message.user {
+    margin-left: auto;
+}
+
+/* Message Text */
+.message-text {
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.chat-message.bot .message-text {
+    background: #e4e4ec;
+    color: #3c413b;
+}
+
+.chat-message.user .message-text {
+    background: #607c82;
+    color: white;
+}
+
+/* Food Recommendations */
+.chat-food-list {
+    margin-top: 10px;
+}
+
+.chat-food-card {
+    background: white;
+    border: 1px solid #d5d5d5;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.chat-food-card h4 {
+    color: #3c413b;
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.chat-food-card p {
+    font-size: 13px;
+    margin: 5px 0;
+    color: #555;
+}
+
+/* Input Area */
+.chatbot-input-area {
+    display: flex;
+    padding: 12px;
+    border-top: 1px solid #ddd;
+    background: white;
+}
+
+.chatbot-input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+    font-size: 13px;
+}
+
+.chatbot-input-area input:focus {
+    border-color: #607c82;
+}
+
+.chatbot-input-area button {
+    width: 40px;
+    height: 40px;
+    margin-left: 8px;
+    border: none;
+    border-radius: 50%;
+    background: #3c413b;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.chatbot-input-area button:hover {
+    background: #607c82;
+}
+
+.chatbot-input-area button:disabled {
+    background: #939d92;
+    cursor: not-allowed;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+    .chatbot-container {
+        right: 12px;
+        bottom: 15px;
+    }
+
+    .chatbot-window {
+        width: calc(100vw - 24px);
+        height: 75vh;
+    }
+}

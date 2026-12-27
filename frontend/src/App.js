@@ -10,6 +10,7 @@ import Reservation from './components/Reservation';
 import BuyPage from './components/BuyPage';
 import CartPage from './components/CartPage';
 import AdminReservations from './components/AdminReservations';
+import Chatbot from "./components/Chatbot";
 
 function App() {
 
@@ -413,7 +414,7 @@ function App() {
             {(admin || user) && error && (
                 <p className="error-message">{error}</p>
             )}
-
+            {(admin || user) && <Chatbot />}
         </div>
     );
 }
