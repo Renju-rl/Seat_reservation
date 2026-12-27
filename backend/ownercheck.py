@@ -10,18 +10,12 @@ ownername = os.getenv('ownername')
 ownerpassword = os.getenv('ownerpassword')
 
 db = sessionlocal()
-
-existing_admin = db.query(Admin).filter(
-    Admin.admin_name == ownername
-).first()
+existing_admin = db.query(Admin).filter(Admin.admin_name == ownername).first()
 
 if not existing_admin:
     hashed_password = password_hashing(ownerpassword)
 
-    new_admin = Admin(
-        admin_name=ownername,
-        admin_password=hashed_password
-    )
+    new_admin = Admin(admin_name=ownername,admin_password=hashed_password)
 
     db.add(new_admin)
     db.commit()

@@ -8,6 +8,8 @@ function AdminPage({ adminId }) {
     const [price, setPrice] = useState('');
     const [category, setCategory] = useState('');
     const [foods, setFoods] = useState([]);
+    const [foodImage, setFoodImage] = useState(null);
+    const [editingFoodId, setEditingFoodId] = useState(null);
 
     // VIEW FOOD
     const fetchFoods = async () => {
@@ -34,32 +36,40 @@ function AdminPage({ adminId }) {
         fetchFoods();
     }, []);
 
-    // ADD FOOD
+    // ADD AND UPDATE FOOD
     const handleSubmit = async (e) => {
 
         e.preventDefault();
 
         const formData = new FormData();
 
-        formData.append('admin_id', adminId);
+        if (!editingFoodId) {
+            formData.append('admin_id', adminId);
+        }
+
         formData.append('foodname', foodname);
         formData.append('price', price);
         formData.append('food_category', category);
 
+        if (foodImage) {
+            formData.append('food_image', foodImage);
+        }
+
         try {
 
-            const response = await fetch(
-                'http://127.0.0.1:8000/api/foodID',
-                {
-                    method: 'POST',
-                    body: formData
-                }
-            );
+            const url = editingFoodId
+                ? `http://127.0.0.1:8000/api/food/${editingFoodId}`
+                : 'http://127.0.0.1:8000/api/foodID';
+
+            const response = await fetch(url, {
+                method: editingFoodId ? 'PUT' : 'POST',
+                body: formData
+            });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.detail || 'Unable to add food');
+                throw new Error(data.detail || 'Unable to save food');
             }
 
             alert(data.message);
@@ -67,12 +77,30 @@ function AdminPage({ adminId }) {
             setFoodname('');
             setPrice('');
             setCategory('');
+            setFoodImage(null);
+            setEditingFoodId(null);
 
             fetchFoods();
 
         } catch (error) {
             alert(error.message);
         }
+    };
+
+    // EDIT FOOD
+    const handleEdit = (food) => {
+
+        setEditingFoodId(food.id);
+
+        setFoodname(food.foodname);
+        setPrice(food.price);
+        setCategory(food.food_category);
+        setFoodImage(null);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
     };
 
     // DELETE FOOD
@@ -225,24 +253,14 @@ function AdminPage({ adminId }) {
 
                         </div>
 
-                        <form
-                            className="food-form"
-                            onSubmit={handleSubmit}
-                        >
+                        <form className="food-form" onSubmit={handleSubmit}>
 
                             <div className="food-form-group">
 
                                 <label>Food Name</label>
 
-                                <input
-                                    type="text"
-                                    placeholder="Enter food name"
-                                    value={foodname}
-                                    onChange={e =>
-                                        setFoodname(e.target.value)
-                                    }
-                                    required
-                                />
+                                <input type="text" placeholder="Enter food name" value={foodname} 
+                                onChange={e =>setFoodname(e.target.value)}required/>
 
                             </div>
 
@@ -251,7 +269,7 @@ function AdminPage({ adminId }) {
                                 <label>Price (₹)</label>
 
                                 <input type="number" placeholder="Enter price" value={price} 
-                                onChange={e => setPrice(e.target.value) } min="1" required/>
+                                onChange={e => setPrice(e.target.value)} min="1" required/>
 
                             </div>
 
@@ -260,9 +278,38 @@ function AdminPage({ adminId }) {
                                 <label>Category</label>
 
                                 <input type="text" placeholder="Enter food category" value={category} 
-                                onChange={e =>setCategory(e.target.value)} required />
+                                onChange={e => setCategory(e.target.value)} required/>
+
                             </div>
-                            <button className="food-add-button" type="submit"> ＋ Add Food Item </button>
+
+                            <div className="food-form-group">
+
+                                <label>Food Image</label>
+
+                                <input type="file" accept="image/*" onChange={(e) => setFoodImage(e.target.files[0])} 
+                                required={!editingFoodId}/>
+
+                            </div>
+
+                            <button className="food-add-button" type="submit">
+                                {editingFoodId ? 'Update Food' : '＋ Add Food Item'}
+                            </button>
+
+                            {editingFoodId && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setEditingFoodId(null);
+                                        setFoodname('');
+                                        setPrice('');
+                                        setCategory('');
+                                        setFoodImage(null);
+                                    }}
+                                >
+                                    Cancel Edit
+                                </button>
+                            )}
+
                         </form>
 
                     </div>
@@ -278,7 +325,9 @@ function AdminPage({ adminId }) {
                                 <h2>Manage Food</h2>
                             </div>
 
-                            <span className="food-count">{foods.length} Items </span>
+                            <span className="food-count">
+                                {foods.length} Items
+                            </span>
 
                         </div>
 
@@ -288,7 +337,30 @@ function AdminPage({ adminId }) {
 
                                 <div className="food-item" key={food.id}>
 
-                                    <div className="food-item-icon">🍽️</div>
+                                    {/* FOOD IMAGE */}
+
+                                    <div className="food-item-icon">
+
+                                        {food.food_image ? (
+
+                                            <img
+                                                src={`http://127.0.0.1:8000/${food.food_image}`}
+                                                alt={food.foodname}
+                                                width="70"
+                                                height="70"
+                                                style={{
+                                                    objectFit: "cover",
+                                                    borderRadius: "10px"
+                                                }}
+                                            />
+
+                                        ) : (
+
+                                            <span>🍽️</span>
+
+                                        )}
+
+                                    </div>
 
                                     <div className="food-item-details">
 
@@ -302,7 +374,19 @@ function AdminPage({ adminId }) {
                                         ₹{food.price}
                                     </div>
 
-                                    <button className="food-delete-button"onClick={() =>handleDelete(food.id)}>Delete</button>
+                                    <button
+                                        className="food-edit-button"
+                                        onClick={() => handleEdit(food)}
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <button
+                                        className="food-delete-button"
+                                        onClick={() => handleDelete(food.id)}
+                                    >
+                                        Delete
+                                    </button>
 
                                 </div>
 

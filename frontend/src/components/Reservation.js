@@ -1,23 +1,47 @@
-function Reservation({ Reserv, onDelete, onBuy }) {
+function Reservation({ Reserv, onDelete }) {
 
-    const handleBuy = (food) => {
-        const buyDetails = {
-            ...food,
-            quantity: food.quantity,
-            totalPrice: food.totalPrice
-        };
+    // Group food items using reservation ID
+    const groupedReservations = Object.values(
+        (Array.isArray(Reserv) ? Reserv : []).reduce((groups, food) => {
 
-        onBuy(buyDetails);
-    };
+            const reserveId = food.reserve_id;
+
+            if (!groups[reserveId]) {
+
+                groups[reserveId] = {
+                    reserve_id: reserveId,
+                    customer: food.customer,
+                    numberOfCustomers: food.numberOfCustomers,
+                    date: food.date,
+                    time: food.time,
+                    status: food.status || "Pending",
+                    rejectionReason: food.rejectionReason,
+                    items: [],
+                    totalPrice: 0
+                };
+
+            }
+
+            groups[reserveId].items.push(food);
+
+            groups[reserveId].totalPrice += Number(food.totalPrice || 0);
+
+            return groups;
+
+        }, {})
+    );
 
     return (
+
         <div className="reservation-container">
 
-            <h2 className="reservation-title">My Reservations</h2>
+            <h2 className="reservation-title">
+                My Reservations
+            </h2>
 
             <div className="reservation-list">
 
-                {(Array.isArray(Reserv) ? Reserv : []).length === 0 ? (
+                {groupedReservations.length === 0 ? (
 
                     <p className="empty-reservation">
                         No reservations found.
@@ -25,18 +49,21 @@ function Reservation({ Reserv, onDelete, onBuy }) {
 
                 ) : (
 
-                    Reserv.map(food => (
+                    groupedReservations.map(reservation => (
 
-                        <div className="reservation-card" key={food.id}>
+                        <div
+                            className="reservation-card"
+                            key={reservation.reserve_id}
+                        >
 
                             <div className="reservation-card-header">
 
-                                <h3 className="reservation-food-name">
-                                    {food.foodname}
+                                <h3>
+                                    Reservation #{reservation.reserve_id}
                                 </h3>
 
-                                <span className="reservation-category">
-                                    {food.food_category}
+                                <span className={`reservation-status ${reservation.status.toLowerCase()}`}>
+                                    {reservation.status}
                                 </span>
 
                             </div>
@@ -45,58 +72,125 @@ function Reservation({ Reserv, onDelete, onBuy }) {
 
                                 <p>
                                     <span>Customer:</span>
-                                    {food.customer}
+                                    {reservation.customer}
                                 </p>
 
                                 <p>
                                     <span>Number of Customers:</span>
-                                    {food.numberOfCustomers}
+                                    {reservation.numberOfCustomers}
                                 </p>
 
                                 <p>
                                     <span>Booking Date:</span>
-                                    {food.date}
+                                    {reservation.date}
                                 </p>
 
                                 <p>
                                     <span>Booking Time:</span>
-                                    {food.time}
-                                </p>
-
-                                <p>
-                                    <span>Price:</span>
-                                    ₹{food.price}
-                                </p>
-
-                                <p>
-                                    <span>Food Quantity:</span>
-                                    {food.quantity}
-                                </p>
-
-                                <p className="reservation-total">
-                                    <span>Total Price:</span>
-                                    ₹{food.totalPrice}
+                                    {reservation.time}
                                 </p>
 
                             </div>
 
-                            <div className="reservation-actions">
+                            <h3>Reserved Food Items</h3>
 
-                                <button
-                                    className="reservation-remove-btn"
-                                    onClick={() => onDelete(food.id)}
-                                >
-                                    Remove
-                                </button>
+                            {reservation.items.map(food => (
 
-                                <button
-                                    className="reservation-buy-btn"
-                                    onClick={() => handleBuy(food)}
+                                <div
+                                    className="reservation-food-item"
+                                    key={food.id}
                                 >
-                                    Buy
-                                </button>
+
+                                    <h4>{food.foodname}</h4>
+
+                                    <p>
+                                        Category: {food.food_category}
+                                    </p>
+
+                                    <p>
+                                        Price: ₹{food.price}
+                                    </p>
+
+                                    <p>
+                                        Quantity: {food.quantity}
+                                    </p>
+
+                                    <p>
+                                        Subtotal: ₹{food.totalPrice}
+                                    </p>
+
+                                </div>
+
+                            ))}
+
+                            <div className="reservation-total">
+
+                                <h3>
+                                    Total Amount: ₹{reservation.totalPrice}
+                                </h3>
 
                             </div>
+
+                            {/* Display rejection reason */}
+                            {reservation.status === "Rejected" && (
+
+                                <div className="rejection-message">
+
+                                    <strong>Rejection Reason:</strong>
+
+                                    <p>{reservation.rejectionReason}</p>
+
+                                </div>
+
+                            )}
+
+                            {/* Pending message */}
+                            {reservation.status === "Pending" && (
+
+                                <p className="pending-message">
+                                    Your reservation is waiting for admin approval.
+                                </p>
+
+                            )}
+
+                            {/* Approved message */}
+                            {reservation.status === "Approved" && (
+
+                                <p className="approved-message">
+                                    Your reservation has been approved!
+                                </p>
+
+                            )}
+
+                            {/* Remove reservation */}
+                            {reservation.status !== "Approved" && (
+
+                                <div className="reservation-actions">
+
+                                    <button
+                                        className="reservation-remove-btn"
+                                        onClick={() => {
+
+                                            const confirmDelete = window.confirm(
+                                                "Are you sure you want to delete this reservation?"
+                                            );
+
+                                            if (confirmDelete) {
+
+                                                reservation.items.forEach(food => {
+                                                    onDelete(food.id);
+                                                });
+
+                                            }
+
+                                        }}
+                                    >
+                                        Remove Reservation
+                                    </button>
+
+                                </div>
+
+                            )}
 
                         </div>
 
@@ -107,103 +201,9 @@ function Reservation({ Reserv, onDelete, onBuy }) {
             </div>
 
         </div>
+
     );
+
 }
 
 export default Reservation;
-
-
-// function Reservation({ Reserv, onDelete, onBuy }) {
-
-//     const handleBuy = (food) => {
-
-//         const buyDetails = {
-//             ...food,
-//             quantity: food.quantity,
-//             totalPrice: food.price * food.quantity
-//         };
-
-//         onBuy(buyDetails);
-//     };
-
-//     return (
-//         <div className="reservation-container">
-
-//             <h2 className="reservation-title">My Reservations</h2>
-
-//             <div className="reservation-list">
-
-//                 {Reserv.length === 0 ? (
-
-//                     <p className="empty-reservation">
-//                         No reservations found.
-//                     </p>
-
-//                 ) : (
-
-//                     Reserv.map(food => (
-
-//                         <div className="reservation-card" key={food.id}>
-
-//                             <div className="reservation-card-header">
-
-//                                 <h3 className="reservation-food-name">
-//                                     {food.foodname}
-//                                 </h3>
-
-//                                 <span className="reservation-category">
-//                                     {food.food_category}
-//                                 </span>
-
-//                             </div>
-
-//                             <div className="reservation-details">
-
-//                                 <p>
-//                                     <span>Price:</span>
-//                                     ₹{food.price}
-//                                 </p>
-
-//                                 <p>
-//                                     <span>Quantity:</span>
-//                                     {food.quantity}
-//                                 </p>
-
-//                                 <p className="reservation-total">
-//                                     <span>Total Price:</span>
-//                                     ₹{food.price * food.quantity}
-//                                 </p>
-
-//                             </div>
-
-//                             <div className="reservation-actions">
-
-//                                 <button
-//                                     className="reservation-remove-btn"
-//                                     onClick={() => onDelete(food.id)}
-//                                 >
-//                                     Remove
-//                                 </button>
-
-//                                 <button
-//                                     className="reservation-buy-btn"
-//                                     onClick={() => handleBuy(food)}
-//                                 >
-//                                     Buy
-//                                 </button>
-
-//                             </div>
-
-//                         </div>
-
-//                     ))
-
-//                 )}
-
-//             </div>
-
-//         </div>
-//     );
-// }
-
-// export default Reservation;

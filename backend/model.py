@@ -31,6 +31,7 @@ class Food(base):
     foodname = Column(String(100),nullable=False,index=True)
     price = Column(Integer, index = True, nullable= False)
     food_category = Column(String(100),index= True, nullable=False)
+    food_image = Column(String(255), nullable=True)
     admin_id = Column(Integer,ForeignKey('admin.id'),nullable=False)
 
     seat_book = relationship('Reserve',back_populates='food_reserving')
@@ -47,6 +48,9 @@ class Reserve(base):
     time = Column(Time,nullable=False,index=True)
     user_id = Column(Integer,ForeignKey('users.id'),nullable=False)
     food_id = Column(Integer,ForeignKey('food.id'),nullable=False)
+    
+    status = Column(String(20), default="Pending", nullable=False)
+    rejection_reason = Column(String(500), nullable=True)
 
     user_reserving = relationship('User',back_populates='book_seat')
     food_reserving = relationship('Food',back_populates='seat_book')
@@ -64,4 +68,3 @@ class ReservationDetails(base):
     food_qty = Column(Integer, nullable=False)
     food_detail = relationship('Food')
     reserve_detail = relationship('Reserve',back_populates='reservation_items')
-    

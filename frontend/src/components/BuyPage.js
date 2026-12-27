@@ -1,99 +1,109 @@
-// function BuyPage({ Buy, onCancel, onConfirm }) {
+function BuyPage({ items, bookingDetails, onCancel, onConfirm }) {
 
-//     if (!Buy) {
-//         return <h3>No food selected</h3>;
-//     }
+    // Calculate total reservation amount
+    const totalPrice = items.reduce(
+        (total, item) => total + (item.price * item.quantity),
+        0
+    );
 
-//     return (
-//         <div>
-
-//             <h2>Purchase Details</h2>
-
-//             <div>
-
-//                 <h3>{Buy.foodname}</h3>
-
-//                 <p>Price: ₹{Buy.price}</p>
-
-//                 <p>Category: {Buy.food_category}</p>
-
-//                 <p>Quantity: {Buy.quantity}</p>
-
-//                 <h3>Total Price: ₹{Buy.totalPrice}</h3>
-
-//             </div>
-
-//             <button onClick={onCancel}>
-//                 Cancel
-//             </button>
-
-//             <button onClick={onConfirm}>
-//                 Confirm
-//             </button>
-
-//         </div>
-//     );
-// }
-
-// export default BuyPage;
-
-
-
-function BuyPage({ Buy, onCancel, onConfirm }) {
-
-    if (!Buy) {
+    if (!items || items.length === 0) {
         return <h3>No food selected</h3>;
     }
 
+    if (!bookingDetails) {
+        return <h3>Booking details not found</h3>;
+    }
+
     return (
+
         <div className="buy-page-container">
 
             <div className="buy-page-card">
 
                 <h2 className="buy-page-title">
-                    Purchase Details
+                    Reservation Confirmation
                 </h2>
 
+                {/* Selected Food Items */}
                 <div className="buy-food-details">
 
-                    <h3>{Buy.foodname}</h3>
+                    <h3>Selected Food Items</h3>
 
-                    <p>
-                        <span>Category:</span>
-                        {Buy.food_category}
-                    </p>
+                    {items.map((food) => (
 
-                    <p>
-                        <span>Price:</span>
-                        ₹{Buy.price}
-                    </p>
+                        <div key={food.id} className="buy-food-item">
 
-                    <p>
-                        <span>Quantity:</span>
-                        {Buy.quantity}
-                    </p>
+                            <h4>{food.foodname}</h4>
+
+                            <p>
+                                Category: {food.food_category}
+                            </p>
+
+                            <p>
+                                Price: ₹{food.price}
+                            </p>
+
+                            <p>
+                                Quantity: {food.quantity}
+                            </p>
+
+                            <p>
+                                Subtotal: ₹{food.price * food.quantity}
+                            </p>
+
+                        </div>
+
+                    ))}
 
                     <div className="buy-total">
-                        <span>Total Price:</span>
-                        ₹{Buy.totalPrice}
+
+                        <span>Total Reservation Amount:</span>
+
+                        ₹{totalPrice}
+
                     </div>
 
                 </div>
 
+                {/* Booking Details */}
+                <div className="buy-booking-details">
+
+                    <h3>Booking Information</h3>
+
+                    <p>
+                        <strong>Number of Customers:</strong>{' '}
+                        {bookingDetails.numUser}
+                    </p>
+
+                    <p>
+                        <strong>Booking Date:</strong>{' '}
+                        {bookingDetails.bookingDate}
+                    </p>
+
+                    <p>
+                        <strong>Booking Time:</strong>{' '}
+                        {bookingDetails.bookingTime}
+                    </p>
+
+                </div>
+
+                {/* Action Buttons */}
                 <div className="buy-page-actions">
 
                     <button
+                        type="button"
                         className="buy-cancel-btn"
                         onClick={onCancel}
                     >
-                        Cancel
+                        Back to Cart
                     </button>
 
                     <button
+                        type="button"
                         className="buy-confirm-btn"
                         onClick={onConfirm}
                     >
-                        Confirm Purchase
+                        Confirm Reservation
                     </button>
 
                 </div>
@@ -101,6 +111,7 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
             </div>
 
         </div>
+
     );
 }
 

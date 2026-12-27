@@ -9,27 +9,38 @@ import AdminPage from './components/AdminPage';
 import Reservation from './components/Reservation';
 import BuyPage from './components/BuyPage';
 import CartPage from './components/CartPage';
+import AdminReservations from './components/AdminReservations';
 
 function App() {
 
-    const [admin, setAdmin] = useState(null);
-    const [user, setUser] = useState(null);
+    const [admin, setAdmin] = useState(() => {
+        return JSON.parse(localStorage.getItem('admin')) || null;
+    });
+
+    const [user, setUser] = useState(() => {
+        return JSON.parse(localStorage.getItem('user')) || null;
+    });
+
     const [error, setError] = useState('');
 
     const [page, setPage] = useState('home');
+
     const [reservations, setReservations] = useState([]);
-    const [selectedFood, setSelectedFood] = useState(null);
-    const [buyFood, setBuyFood] = useState(null);
+
+    // Cart now stores multiple food items
+    const [cart, setCart] = useState([]);
+
+    const [bookingDetails, setBookingDetails] = useState(null);
 
     // LOGIN
     const handleLogin = async (username, password) => {
 
         const formData = new FormData();
-
         formData.append('username', username);
         formData.append('password', password);
 
         try {
+
             const response = await fetch('http://127.0.0.1:8000/api/login', {
                 method: 'POST',
                 body: formData
@@ -42,9 +53,17 @@ function App() {
             }
 
             if (data.role === 'admin') {
+
                 setAdmin(data);
+                localStorage.setItem('admin', JSON.stringify(data));
+                localStorage.removeItem('user');
+
             } else if (data.role === 'user') {
+
                 setUser(data);
+                localStorage.setItem('user', JSON.stringify(data));
+                localStorage.removeItem('admin');
+
             }
 
             setError('');
@@ -65,6 +84,7 @@ function App() {
         formData.append('password', password);
 
         try {
+
             const response = await fetch('http://127.0.0.1:8000/api/register', {
                 method: 'POST',
                 body: formData
@@ -89,63 +109,67 @@ function App() {
 
         setAdmin(null);
         setUser(null);
+
+        localStorage.removeItem('admin');
+        localStorage.removeItem('user');
+
         setReservations([]);
-        setSelectedFood(null);
-        setBuyFood(null);
+        setCart([]);
         setPage('home');
         setError('');
     };
 
-    // OPEN CART WHEN USER CLICKS RESERVE SEAT
+    // ADD FOOD TO CART
     const handleReserve = (food) => {
 
-        setSelectedFood(food);
+        setCart(prevCart => {
+
+            const existingFood = prevCart.find(
+                item => item.id === food.id
+            );
+
+            if (existingFood) {
+
+                return prevCart.map(item =>
+                    item.id === food.id
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                );
+
+            }
+
+            return [
+                ...prevCart,
+                {
+                    ...food,
+                    quantity: 1
+                }
+            ];
+
+        });
+
         setPage('cart');
         setError('');
     };
 
-    // CONFIRM RESERVATION FROM CART PAGE
-    const handleConfirmReservation = async (details) => {
+    // UPDATE FOOD QUANTITY
+    const handleUpdateQuantity = (foodId, quantity) => {
 
-        if (!user || !selectedFood) {
-            setError('Please login and select food first');
-            return;
-        }
+        setCart(prevCart =>
+            prevCart.map(item =>
+                item.id === foodId
+                    ? { ...item, quantity: Number(quantity) }
+                    : item
+            )
+        );
+    };
 
-        const formData = new FormData();
+    // REMOVE FOOD FROM CART
+    const handleRemoveFromCart = (foodId) => {
 
-        formData.append('num_user', details.numUser);
-        formData.append('food_qty', details.foodQty);
-        formData.append('b_date', details.bookingDate);
-        formData.append('b_time', details.bookingTime);
-
-        try {
-
-            const response = await fetch(
-                `http://127.0.0.1:8000/api/hotel/reserve/${user.user_id}/${selectedFood.id}`,
-                {
-                    method: 'POST',
-                    body: formData
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || 'Reservation failed');
-            }
-
-            alert(data.message);
-
-            setSelectedFood(null);
-
-            await fetchReservations();
-
-            setPage('reservations');
-
-        } catch (error) {
-            setError(error.message);
-        }
+        setCart(prevCart =>
+            prevCart.filter(item => item.id !== foodId)
+        );
     };
 
     // VIEW RESERVATIONS
@@ -167,6 +191,7 @@ function App() {
 
             const formattedData = data.map(item => ({
                 id: item.id,
+                reserve_id: item.reserve_id,
                 foodname: item.Name,
                 price: item.Price,
                 food_category: item.Category,
@@ -175,7 +200,9 @@ function App() {
                 quantity: item['Food Quantity'],
                 date: item.Date,
                 time: item.Time,
-                totalPrice: item['Total Price']
+                totalPrice: item['Total Price'],
+                status: item.Status,
+                rejectionReason: item['Rejection Reason']
             }));
 
             setReservations(formattedData);
@@ -185,11 +212,92 @@ function App() {
         }
     };
 
-    // DELETE RESERVATION
-    const handleDelete = async (reservationId) => {
+    // PROCEED FROM CART TO BUY PAGE
+    const handleProceedToBuy = (details) => {
+        setBookingDetails(details);
+        setPage('buy');
+    };
+
+    
+    // CONFIRM RESERVATION
+    const handleConfirmReservation = async () => {
+
+        if (!user || cart.length === 0 || !bookingDetails) {
+            setError('Please complete your reservation details');
+            return;
+        }
 
         try {
 
+            const firstFood = cart[0];
+
+            const formData = new FormData();
+
+            formData.append('num_user', bookingDetails.numUser);
+            formData.append('food_qty', firstFood.quantity);
+            formData.append('b_date', bookingDetails.bookingDate);
+            formData.append('b_time', bookingDetails.bookingTime);
+
+            const response = await fetch(
+                `http://127.0.0.1:8000/api/hotel/reserve/${user.user_id}/${firstFood.id}`,
+                {
+                    method: 'POST',
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || 'Reservation failed');
+            }
+
+            const reserveId = data.reserve_id;
+
+            // Add remaining food items to the same reservation
+            for (let i = 1; i < cart.length; i++) {
+
+                const item = cart[i];
+
+                const foodForm = new FormData();
+                foodForm.append('food_qty', item.quantity);
+
+                const addResponse = await fetch(
+                    `http://127.0.0.1:8000/api/hotel/add/${reserveId}/${item.id}`,
+                    {
+                        method: 'POST',
+                        body: foodForm
+                    }
+                );
+
+                const addData = await addResponse.json();
+
+                if (!addResponse.ok) {
+                    throw new Error(addData.detail || 'Unable to add food item');
+                }
+            }
+
+            alert('Reservation submitted successfully. Waiting for admin approval.');
+
+            setCart([]);
+            setBookingDetails(null);
+
+            await fetchReservations();
+
+            setPage('reservations');
+
+        } catch (error) {
+
+            setError(error.message);
+            alert(error.message);
+
+        }
+    };
+
+    // DELETE RESERVATION ITEM
+    const handleDelete = async (reservationId) => {
+
+        try {
             const response = await fetch(
                 `http://127.0.0.1:8000/api/hotel/delete/${reservationId}`,
                 {
@@ -214,34 +322,8 @@ function App() {
         }
     };
 
-    // BUY FOOD
-    const handleBuy = (food) => {
-
-        setBuyFood(food);
-        setPage('buy');
-    };
-
-    // CONFIRM BUY
-  const handleConfirm = async () => {
-
-    alert('Purchase confirmed successfully!');
-
-    setBuyFood(null);
-
-    await fetchReservations();
-
-    setPage('reservations');
-};
-    // CANCEL BUY
-    const handleCancelBuy = () => {
-
-        setBuyFood(null);
-        setPage('reservations');
-    };
-
     // OPEN RESERVATIONS
     const handleOpenReservations = async () => {
-
         await fetchReservations();
         setPage('reservations');
     };
@@ -252,83 +334,72 @@ function App() {
 
             {!admin && !user ? (
 
-                <Authentication
-                    onlogin={handleLogin}
-                    onRegister={handleRegister}
-                    setError={setError}
-                />
-
+                <Authentication onlogin={handleLogin} onRegister={handleRegister} setError={setError} error={error}/>
             ) : (
-
                 <>
-
                     <NavBar
                         user={user}
                         admin={admin}
                         onlogout={handleLogout}
                         onHome={() => setPage('home')}
-                        onReservation={handleOpenReservations}
+
+                        onReservation={async () => {
+
+                            if (admin) {
+                                setPage('admin-reservations');
+                            } else {
+                                await handleOpenReservations();
+                            }
+
+                        }}
+
                         onUpdate={() => setPage('admin')}
                         toBuy={() => setPage('cart')}
                     />
 
                     {admin ? (
-
-                        <>
-
-                            {page === 'home' && (
-                                <AdminPage adminId={admin.admin_id} />
-                            )}
-
-                            {page === 'admin' && (
-                                <AdminPage adminId={admin.admin_id} />
-                            )}
-
-                            {page === 'reservations' && (
-                                <div className="admin-reservation-message">
-                                    <h2>Reservation Management</h2>
-                                    <p>
-                                        Admin reservation viewing requires an
-                                        admin reservation API endpoint in FastAPI.
-                                    </p>
-                                </div>
-                            )}
-
-                        </>
-
-                    ) : (
-
                         <>
 
                             {page === 'home' && (
                                 <Home onReserve={handleReserve} />
                             )}
 
-                            {page === 'cart' && (
-                                <CartPage
-                                    food={selectedFood}
-                                    onConfirm={handleConfirmReservation}
-                                    onCancel={() => {
-                                        setSelectedFood(null);
-                                        setPage('home');
-                                    }}
-                                />
+                            {page === 'admin' && (
+                                <AdminPage adminId={admin.admin_id} />
                             )}
 
-                            {page === 'reservations' && (
-                                <Reservation
-                                    Reserv={reservations}
-                                    onDelete={handleDelete}
-                                    onBuy={handleBuy}
+                            {page === 'admin-reservations' && (
+                                <AdminReservations />
+                            )}
+
+                        </>
+                    ) : (
+                        <>
+                            {page === 'home' && (
+                                <Home onReserve={handleReserve} />
+                            )}
+
+                            {page === 'cart' && (
+                                <CartPage
+                                    items={cart}
+                                    onUpdateQuantity={handleUpdateQuantity}
+                                    onRemove={handleRemoveFromCart}
+                                    onProceed={handleProceedToBuy}
+                                    onCancel={() => setPage('home')}
                                 />
                             )}
 
                             {page === 'buy' && (
                                 <BuyPage
-                                    Buy={buyFood}
-                                    onCancel={handleCancelBuy}
-                                    onConfirm={handleConfirm}
+                                    items={cart}
+                                    bookingDetails={bookingDetails}
+                                    onCancel={() => setPage('cart')}
+                                    onConfirm={handleConfirmReservation}
                                 />
+                            )}
+
+                            {page === 'reservations' && (
+                                <Reservation Reserv={reservations} onDelete={handleDelete}/>
                             )}
 
                         </>
@@ -339,7 +410,7 @@ function App() {
 
             )}
 
-            {error && (
+            {(admin || user) && error && (
                 <p className="error-message">{error}</p>
             )}
 
