@@ -101,8 +101,7 @@ function CartPage({ items, onUpdateQuantity, onRemove, onProceed, onCancel }) {
                                     style={{
                                         objectFit: "cover",
                                         borderRadius: "10px"
-                                    }}
-                                />
+                                    }}/>
 
                             )}
 
@@ -127,50 +126,21 @@ function CartPage({ items, onUpdateQuantity, onRemove, onProceed, onCancel }) {
                             {/* Quantity Controls */}
                             <div className="cart-quantity">
 
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        decreaseQuantity(food.id, food.quantity)
-                                    }
-                                >
-                                    -
-                                </button>
+                                <button type="button" onClick={() => decreaseQuantity(food.id, food.quantity)}> - </button>
 
                                 <span>{food.quantity}</span>
 
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        increaseQuantity(food.id, food.quantity)
-                                    }
-                                >
-                                    +
-                                </button>
-
+                                <button type="button" onClick={() => increaseQuantity(food.id, food.quantity)}> + </button>
                             </div>
-
                             {/* Remove Food */}
-                            <button
-                                type="button"
-                                className="cart-remove-btn"
-                                onClick={() => onRemove(food.id)}
-                            >
-                                Remove
-                            </button>
-
+                            <button type="button" className="cart-remove-btn" onClick={() => onRemove(food.id)}>Remove</button>
                         </div>
-
                     ))}
 
                 </div>
-
                 {/* Total Price */}
                 <div className="cart-total">
-
-                    <h3>
-                        Total Amount: ₹{totalPrice}
-                    </h3>
-
+                    <h3>Total Amount: ₹{totalPrice}</h3>
                 </div>
 
                 {/* Booking Details */}
@@ -182,60 +152,24 @@ function CartPage({ items, onUpdateQuantity, onRemove, onProceed, onCancel }) {
 
                         <label>Number of Customers</label>
 
-                        <input
-                            type="number"
-                            min="1"
-                            value={numUser}
-                            onChange={(e) => setNumUser(e.target.value)}
-                            required
-                        />
-
+                        <input type="number" min="1"
+                            value={numUser} onChange={(e) => setNumUser(e.target.value)} required/>
                     </div>
-
                     <div className="cart-form-group">
-
                         <label>Booking Date</label>
-
-                        <input
-                            type="date"
-                            value={bookingDate}
-                            onChange={(e) => setBookingDate(e.target.value)}
-                            min={minDate}
-                            required
-                        />
+                        <input type="date" value={bookingDate}
+                            onChange={(e) => setBookingDate(e.target.value)} min={minDate} required/>
 
                     </div>
-
                     <div className="cart-form-group">
-
                         <label>Booking Time</label>
-
-                        <input
-                            type="time"
-                            value={bookingTime}
-                            onChange={(e) => setBookingTime(e.target.value)}
-                            required
-                        />
-
+                        <input type="time" value={bookingTime}
+                            onChange={(e) => setBookingTime(e.target.value)} required/>
                     </div>
-
                     {/* Cart Actions */}
                     <div className="cart-form-actions">
-
-                        <button
-                            type="submit"
-                            className="cart-confirm-btn"
-                        >
-                            Proceed to Reservation
-                        </button>
-
-                        <button
-                            type="button"
-                            className="cart-cancel-btn"
-                            onClick={onCancel}
-                        >
-                            Continue Shopping
-                        </button>
+                        <button type="submit" className="cart-confirm-btn">Proceed to Reservation</button>
+                        <button type="button" className="cart-cancel-btn" onClick={onCancel}> Continue Shopping</button>
 
                     </div>
 

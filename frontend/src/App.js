@@ -414,7 +414,7 @@ function App() {
             {(admin || user) && error && (
                 <p className="error-message">{error}</p>
             )}
-            {(admin || user) && <Chatbot />}
+            {(admin || user) && <Chatbot userId={user?.user_id} />}
         </div>
     );
 }

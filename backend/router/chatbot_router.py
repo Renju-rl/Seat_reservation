@@ -1,143 +1,152 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+
 from database import get_db
 from model import Food
+
+from google import genai
+from dotenv import load_dotenv
+
+import os
+import json
+
+
+# Load environment variables
+load_dotenv()
 
 router = APIRouter(tags=["Chatbot"])
 
 
-# Get all available food
+# Gemini API configuration
+api_key = os.getenv("gemini_api_key")
+
+if not api_key:
+    raise ValueError("gemini_api_key not found in .env file")
+
+client = genai.Client(api_key=api_key)
+
+
+# Request format
+class ChatRequest(BaseModel):
+    message: str
+
+
+# Get available food from database
 def get_available_food(db: Session):
-    return db.query(Food).filter(
+
+    foods = db.query(Food).filter(
         Food.is_available == True
     ).all()
 
+    food_list = []
 
-# Convert food details into a response
-def format_food(food):
-    return {
-        "id": food.id,
-        "foodname": food.foodname,
-        "price": food.price,
-        "category": food.food_category,
-        "description": food.description,
-        "spice_level": food.spice_level,
-        "serves_people": food.serves_people,
-        "tags": food.tags
-    }
+    for food in foods:
+
+        food_list.append({
+            "id": food.id,
+            "foodname": food.foodname,
+            "price": food.price,
+            "category": food.food_category,
+            "description": food.description,
+            "spice_level": food.spice_level,
+            "serves_people": food.serves_people,
+            "tags": food.tags
+        })
+
+    return food_list
 
 
-# MAIN CHATBOT API
+# Chatbot API
 @router.post("/chatbot")
-def chatbot(message: str, db: Session = Depends(get_db)):
+def chatbot(
+    request: ChatRequest,
+    db: Session = Depends(get_db)
+):
 
-    user_message = message.lower().strip()
+    try:
 
-    foods = get_available_food(db)
+        user_message = request.message.strip()
 
-    if not foods:
-        return {
-            "reply": "Sorry, currently no food items are available."
-        }
+        if not user_message:
+            raise HTTPException(
+                status_code=400,
+                detail="Message cannot be empty"
+            )
 
-    # 1. Show available food
-    if any(word in user_message for word in [
-        "available", "menu", "food list", "show food"
-    ]):
+        # Get food details from database
+        foods = get_available_food(db)
 
-        return {
-            "reply": "Here are our available food items.",
-            "foods": [format_food(food) for food in foods]
-        }
+        # Convert food details into JSON
+        food_data = json.dumps(foods, ensure_ascii=False)
 
-    # 2. Spicy food recommendation
-    if any(word in user_message for word in [
-        "spicy", "hot food"
-    ]):
+        # Instructions for Gemini
+        system_prompt = f"""
+        You are the friendly AI food assistant of RL-CUBE restaurant.
 
-        spicy_foods = [
-            food for food in foods
-            if food.spice_level.lower() == "high"
-            or "spicy" in (food.tags or "").lower()
-        ]
+        Your job is to help customers with:
+        - Food recommendations
+        - Food prices
+        - Today's special
+        - Vegetarian and non-vegetarian food
+        - Spicy and mild food
+        - Food descriptions
+        - Servings and quantities
+        - General restaurant questions
 
-        return {
-            "reply": "Here are some spicy food recommendations.",
-            "foods": [format_food(food) for food in spicy_foods]
-        }
+        Here is the actual food information from our database:
 
-    # 3. Mild food recommendation
-    if any(word in user_message for word in [
-        "mild", "less spicy", "not spicy"
-    ]):
+        {food_data}
 
-        mild_foods = [
-            food for food in foods
-            if food.spice_level.lower() == "low"
-        ]
+        IMPORTANT RULES:
 
-        return {
-            "reply": "Here are some mild food recommendations.",
-            "foods": [format_food(food) for food in mild_foods]
-        }
+        1. Always use the provided food information for food-related answers.
+        2. Never invent food names, prices or availability.
+        3. Recommend only available food items.
+        4. Understand the customer's question even if they use
+           different words or sentences.
+        5. If the customer asks for today's special, only identify
+           an item as today's special if the database contains
+           reliable information about it.
+        6. If the requested information is unavailable, explain that
+           politely.
+        7. Respond naturally like a restaurant assistant.
+        8. Keep answers simple, friendly and concise.
+        9. You can answer general greetings and casual questions too.
+        10. RL-CUBE supports online food and seat reservations.
+        11. Never tell customers that RL-CUBE only accepts walk-in orders.
+        12. You can help customers prepare a food and seat reservation.
+        13. Never claim that a reservation has been created unless
+            the backend reservation API successfully confirms it.
+        14. If required reservation information is missing,
+            ask the customer for it.
+        15. Before submitting a reservation, obtain customer confirmation.
+        16. Explain that reservations are subject to admin approval.
+        """
 
-    # 4. Vegetarian food
-    if any(word in user_message for word in [
-        "vegetarian", "veg food"
-    ]):
-
-        veg_foods = [
-            food for food in foods
-            if "veg" in food.food_category.lower()
-            and "non-veg" not in food.food_category.lower()
-        ]
-
-        return {
-            "reply": "Here are our vegetarian food options.",
-            "foods": [format_food(food) for food in veg_foods]
-        }
-
-    # 5. Non-vegetarian food
-    if any(word in user_message for word in [
-        "non-veg", "non vegetarian", "chicken", "meat"
-    ]):
-
-        nonveg_foods = [
-            food for food in foods
-            if "non-veg" in food.food_category.lower()
-        ]
-
-        return {
-            "reply": "Here are our non-vegetarian food options.",
-            "foods": [format_food(food) for food in nonveg_foods]
-        }
-
-    # 6. Cheapest food
-    if "cheapest" in user_message or "lowest price" in user_message:
-
-        cheapest = min(foods, key=lambda food: food.price)
-
-        return {
-            "reply": f"Our cheapest food is {cheapest.foodname}, priced at ₹{cheapest.price}.",
-            "foods": [format_food(cheapest)]
-        }
-
-    # 7. Food price question
-    if "price" in user_message or "cost" in user_message:
-
-        matching_foods = [
-            food for food in foods
-            if food.foodname.lower() in user_message
-        ]
-
-        if matching_foods:
-
-            food = matching_foods[0]
-
-            return {
-                "reply": f"{food.foodname} costs ₹{food.price}."
+        # Send question to Gemini
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=user_message,
+            config={
+                "system_instruction": system_prompt,
+                "temperature": 0.5
             }
+        )
 
-    return {
-        "reply": "I can help you find food, check prices, and recommend spicy, mild, vegetarian or non-vegetarian dishes. What would you like?"
-    }
+        return {
+            "reply": response.text,
+            "foods": []
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+
+        print("Gemini Error:", str(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to process your message. Please try again."
+        )

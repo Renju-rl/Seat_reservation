@@ -2210,3 +2210,307 @@
     }
 
 }
+
+/* Reservation Table */
+
+.reservation-table-wrapper {
+    width: 95%;
+    margin: 25px auto;
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.reservation-table {
+    width: 100%;
+    min-width: 1400px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.reservation-table thead {
+    background: #24364b;
+    color: white;
+}
+
+.reservation-table th {
+    padding: 16px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.reservation-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 14px;
+    color: #333;
+}
+
+.reservation-table tbody tr:hover {
+    background: #fffaf0;
+}
+
+.reservation-table td[rowspan] {
+    vertical-align: middle;
+}
+
+.reservation-food-name {
+    font-weight: 600;
+    color: #24364b !important;
+}
+
+/* Reservation Status */
+
+.reservation-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.reservation-status.approved {
+    background: #e1f5e5;
+    color: #16803c;
+}
+
+.reservation-status.pending {
+    background: #fff1d6;
+    color: #d18a00;
+}
+
+.reservation-status.rejected {
+    background: #ffe2e2;
+    color: #d32f2f;
+}
+
+/* Remove Button */
+
+.reservation-remove-btn {
+    background: #c0392b;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.reservation-remove-btn:hover {
+    background: #962d22;
+}
+
+/* Empty Reservation */
+
+.empty-reservation {
+    text-align: center;
+    margin: 40px;
+    font-size: 18px;
+    color: #777;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+    .reservation-table-wrapper {
+        width: 100%;
+        margin: 15px auto;
+    }
+
+    .reservation-title {
+        font-size: 23px;
+    }
+}
+
+/* =================================
+   ADMIN RESERVATION TABLE
+================================= */
+
+.admin-reservations-container {
+    width: 96%;
+    margin: 30px auto;
+}
+
+.admin-reservations-title {
+    text-align: center;
+    font-size: 28px;
+    color: #24364b;
+    margin-bottom: 25px;
+}
+
+/* Refresh Button */
+
+.admin-refresh-btn {
+    background: #24364b;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.admin-refresh-btn:hover {
+    background: #d89520;
+}
+
+/* Table Wrapper */
+
+.admin-reservation-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Table */
+
+.admin-reservation-table {
+    width: 100%;
+    min-width: 1800px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+/* Table Header */
+
+.admin-reservation-table thead {
+    background: #24364b;
+    color: white;
+}
+
+.admin-reservation-table th {
+    padding: 16px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Table Body */
+
+.admin-reservation-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 13px;
+    color: #333;
+}
+
+.admin-reservation-table tbody tr:hover {
+    background: #fffaf0;
+}
+
+.admin-reservation-table td[rowspan] {
+    vertical-align: middle;
+}
+
+.admin-food-name {
+    font-weight: 600;
+    color: #24364b !important;
+}
+
+/* Status */
+
+.admin-table-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-table-status.approved {
+    background: #e1f5e5;
+    color: #16803c;
+}
+
+.admin-table-status.pending {
+    background: #fff1d6;
+    color: #d18a00;
+}
+
+.admin-table-status.rejected {
+    background: #ffe2e2;
+    color: #d32f2f;
+}
+
+/* Action Buttons */
+
+.admin-table-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 140px;
+}
+
+.admin-table-approve,
+.admin-table-reject {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-table-approve {
+    background: #218838;
+}
+
+.admin-table-approve:hover {
+    background: #17692b;
+}
+
+.admin-table-reject {
+    background: #c0392b;
+}
+
+.admin-table-reject:hover {
+    background: #962d22;
+}
+
+/* Rejection Textarea */
+
+.admin-table-reason {
+    width: 130px;
+    min-height: 65px;
+    resize: vertical;
+    padding: 7px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+/* Completed */
+
+.admin-no-action {
+    color: #888;
+    font-size: 12px;
+}
+
+/* Empty Message */
+
+.admin-empty-reservations {
+    text-align: center;
+    padding: 40px;
+    color: #777;
+    font-size: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .admin-reservations-container {
+        width: 98%;
+    }
+
+    .admin-reservations-title {
+        font-size: 23px;
+    }
+
+}
